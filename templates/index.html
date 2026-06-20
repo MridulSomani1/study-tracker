@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<!--
+  index.html
+  ----------
+  This is the single page of our app. It contains:
+    - A form to log a new problem
+    - The dashboard stat cards (total, streak, difficulty counts)
+    - Two charts (donut + bar) drawn by Chart.js
+    - A "weak areas" box
+    - A searchable, sortable table of all logged problems
+
+  The actual behaviour (loading data, adding, deleting, charts, dark mode)
+  lives in static/script.js. The styling lives in static/style.css.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Study Tracker</title>
+
+  <!-- Our own stylesheet. url_for builds the correct /static/style.css path. -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+
+  <!-- Chart.js loaded from a CDN (no install needed). Used for both charts. -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+  <!-- ===================== HEADER ===================== -->
+  <header class="app-header">
+    <h1>📊 DSA Study Tracker</h1>
+    <!-- Dark mode toggle button. JS switches the theme and saves the choice. -->
+    <button id="theme-toggle" class="theme-toggle" title="Toggle dark mode">🌙</button>
+  </header>
+
+  <main class="container">
+
+    <!-- ===================== DASHBOARD STAT CARDS ===================== -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number" id="stat-total">0</div>
+        <div class="stat-label">Total Solved</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-streak">0</div>
+        <div class="stat-label">Day Streak 🔥</div>
+      </div>
+      <div class="stat-card easy">
+        <div class="stat-number" id="stat-easy">0</div>
+        <div class="stat-label">Easy</div>
+      </div>
+      <div class="stat-card medium">
+        <div class="stat-number" id="stat-medium">0</div>
+        <div class="stat-label">Medium</div>
+      </div>
+      <div class="stat-card hard">
+        <div class="stat-number" id="stat-hard">0</div>
+        <div class="stat-label">Hard</div>
+      </div>
+    </section>
+
+    <!-- ===================== CHARTS ===================== -->
+    <section class="charts-grid">
+      <div class="card chart-card">
+        <h2>Difficulty Breakdown</h2>
+        <!-- Chart.js draws onto a <canvas> element. -->
+        <canvas id="difficultyChart"></canvas>
+      </div>
+      <div class="card chart-card">
+        <h2>Problems per Topic</h2>
+        <canvas id="topicChart"></canvas>
+      </div>
+    </section>
+
+    <!-- ===================== WEAK AREAS ===================== -->
+    <section class="card weak-areas">
+      <h2>⚠️ Weak Areas (fewest problems)</h2>
+      <!-- JS fills this list with the 3 topics that need more practice. -->
+      <ul id="weak-areas-list"></ul>
+    </section>
+
+    <!-- ===================== ADD PROBLEM FORM ===================== -->
+    <section class="card">
+      <h2>➕ Log a Problem</h2>
+      <form id="problem-form" class="problem-form">
+        <!-- Problem title -->
+        <div class="form-row">
+          <label for="title">Title</label>
+          <input type="text" id="title" placeholder="e.g. Two Sum" required />
+        </div>
+
+        <!-- Difficulty dropdown -->
+        <div class="form-row">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty" required>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+        </div>
+
+        <!-- Topic dropdown -->
+        <div class="form-row">
+          <label for="topic">Topic</label>
+          <select id="topic" required>
+            <option value="Arrays">Arrays</option>
+            <option value="Strings">Strings</option>
+            <option value="Trees">Trees</option>
+            <option value="Graphs">Graphs</option>
+            <option value="DP">DP</option>
+            <option value="Recursion">Recursion</option>
+            <option value="Sorting">Sorting</option>
+            <option value="Binary Search">Binary Search</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <!-- Date solved -->
+        <div class="form-row">
+          <label for="date_solved">Date Solved</label>
+          <input type="date" id="date_solved" required />
+        </div>
+
+        <!-- Notes (optional, full width) -->
+        <div class="form-row full-width">
+          <label for="notes">Notes (optional)</label>
+          <textarea id="notes" rows="2" placeholder="Approach, time complexity, mistakes..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary">Add Problem</button>
+      </form>
+    </section>
+
+    <!-- ===================== PROBLEMS LOG TABLE ===================== -->
+    <section class="card">
+      <div class="table-header">
+        <h2>📝 Problems Log</h2>
+        <div class="table-controls">
+          <!-- Search bar: filters the table by title as you type. -->
+          <input type="text" id="search" placeholder="🔍 Search by title..." />
+          <!-- Export the whole log to a CSV file. -->
+          <button id="export-csv" class="btn-secondary">⬇️ Export CSV</button>
+        </div>
+      </div>
+
+      <table class="problems-table">
+        <thead>
+          <tr>
+            <!-- These headers are clickable to sort (handled in script.js). -->
+            <th class="sortable" data-sort="title">Title</th>
+            <th class="sortable" data-sort="difficulty">Difficulty</th>
+            <th class="sortable" data-sort="topic">Topic</th>
+            <th class="sortable" data-sort="date_solved">Date ⇅</th>
+            <th>Notes</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <!-- JS fills these rows from the database. -->
+        <tbody id="problems-body"></tbody>
+      </table>
+
+      <!-- Shown when there are no problems (or no search matches). -->
+      <p id="empty-message" class="empty-message">No problems logged yet. Add your first one above! 🚀</p>
+    </section>
+
+  </main>
+
+  <!-- Our JavaScript. Loaded at the END so the HTML exists before JS runs. -->
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

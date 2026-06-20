@@ -1,0 +1,17 @@
+# render.yaml — tells Render.com how to build and run this app.
+# Render reads this file automatically when you create a "Blueprint" service.
+services:
+  # We define one web service (a service that listens for HTTP requests).
+  - type: web
+    name: dsa-study-tracker        # Name shown in your Render dashboard
+    runtime: python                # Use the Python environment
+    plan: free                     # Free tier
+    # Build command: install all Python dependencies listed in requirements.txt
+    buildCommand: "pip install -r requirements.txt"
+    # Start command: run the app using gunicorn (a production-grade server).
+    # "app:app" means -> in the file app.py, use the variable named "app".
+    startCommand: "gunicorn app:app"
+    # Environment variables
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.4"

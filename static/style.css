@@ -1,0 +1,326 @@
+/*
+  style.css
+  ---------
+  All the visual styling for the app.
+
+  Big idea for beginners: we use "CSS variables" (the --name values inside
+  :root) for our colors. Dark mode then simply re-defines those same variables
+  under body.dark, so the entire page switches theme with one class change.
+*/
+
+/* ---------- COLOR VARIABLES (LIGHT MODE = default) ---------- */
+:root {
+  --bg: #f4f6fb;            /* page background */
+  --card-bg: #ffffff;       /* cards / panels */
+  --text: #1f2937;          /* main text */
+  --text-muted: #6b7280;    /* secondary text */
+  --border: #e5e7eb;        /* lines / borders */
+  --primary: #6366f1;       /* main accent (indigo) */
+  --primary-dark: #4f46e5;
+  --easy: #22c55e;          /* green */
+  --medium: #f59e0b;        /* orange */
+  --hard: #ef4444;          /* red */
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* ---------- DARK MODE: override the variables ---------- */
+body.dark {
+  --bg: #0f172a;
+  --card-bg: #1e293b;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --primary: #818cf8;
+  --primary-dark: #6366f1;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- GLOBAL RESET ---------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box; /* makes width include padding + border */
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  /* Smooth color change when toggling dark mode. */
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* ---------- HEADER ---------- */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background: var(--card-bg);
+  box-shadow: var(--shadow);
+  position: sticky; /* stays at the top while scrolling */
+  top: 0;
+  z-index: 10;
+}
+
+.app-header h1 {
+  font-size: 1.5rem;
+}
+
+/* The dark mode toggle button (the moon/sun emoji). */
+.theme-toggle {
+  font-size: 1.4rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.theme-toggle:hover {
+  transform: scale(1.1);
+}
+
+/* ---------- MAIN LAYOUT ---------- */
+.container {
+  max-width: 1000px;
+  margin: 0 auto;     /* center the page */
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;        /* space between sections */
+}
+
+/* Generic card / panel look used in several places. */
+.card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+.card h2 {
+  font-size: 1.15rem;
+  margin-bottom: 1rem;
+}
+
+/* ---------- STAT CARDS ---------- */
+.stats-grid {
+  display: grid;
+  /* Make as many equal columns as fit, each at least 150px wide. */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 1.25rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+  border-top: 4px solid var(--primary); /* accent stripe on top */
+}
+
+/* Color the top stripe differently for each difficulty card. */
+.stat-card.easy   { border-top-color: var(--easy); }
+.stat-card.medium { border-top-color: var(--medium); }
+.stat-card.hard   { border-top-color: var(--hard); }
+
+.stat-number {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+/* ---------- CHARTS ---------- */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* two side-by-side charts */
+  gap: 1.5rem;
+}
+
+.chart-card canvas {
+  max-height: 280px; /* keep charts from growing too tall */
+}
+
+/* ---------- WEAK AREAS ---------- */
+.weak-areas ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.weak-areas li {
+  /* A red "pill" highlighting a topic that needs more practice. */
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--hard);
+  border: 1px solid var(--hard);
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* ---------- FORM ---------- */
+.problem-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* two columns of inputs */
+  gap: 1rem;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+/* Notes field and the submit button span the full width. */
+.form-row.full-width,
+.problem-form .btn-primary {
+  grid-column: 1 / -1;
+}
+
+.form-row label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Shared look for all text inputs, selects, and the textarea. */
+input,
+select,
+textarea {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--primary); /* highlight the active field */
+}
+
+/* ---------- BUTTONS ---------- */
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 0.7rem 1.2rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.btn-primary:hover {
+  background: var(--primary-dark);
+}
+
+.btn-secondary {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.btn-secondary:hover {
+  border-color: var(--primary);
+}
+
+/* ---------- TABLE ---------- */
+.table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.table-controls {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.problems-table {
+  width: 100%;
+  border-collapse: collapse; /* remove gaps between cells */
+}
+
+.problems-table th,
+.problems-table td {
+  text-align: left;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.problems-table th {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Make the sortable column headers look clickable. */
+.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+.sortable:hover {
+  color: var(--primary);
+}
+
+/* Small colored badges for difficulty inside the table. */
+.badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+}
+.badge.Easy   { background: var(--easy); }
+.badge.Medium { background: var(--medium); }
+.badge.Hard   { background: var(--hard); }
+
+/* The delete (trash) button in each row. */
+.delete-btn {
+  background: transparent;
+  border: none;
+  color: var(--hard);
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+.delete-btn:hover {
+  transform: scale(1.2);
+}
+
+.empty-message {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 1.5rem;
+}
+
+/* ---------- RESPONSIVE: stack things on small screens ---------- */
+@media (max-width: 700px) {
+  .charts-grid,
+  .problem-form {
+    grid-template-columns: 1fr; /* single column on phones */
+  }
+}
